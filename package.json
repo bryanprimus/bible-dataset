@@ -4,7 +4,8 @@
   "type": "module",
   "private": true,
   "scripts": {
-    "get-catalog": "bun run get-catalog/index.ts"
+    "get-catalog": "bun run get-catalog/index.ts",
+    "get-bible": "bun run get-bible/index.ts"
   },
   "devDependencies": {
     "@types/bun": "latest"
