@@ -1,12 +1,19 @@
 {
-  "name": "bible-scrape",
-  "module": "index.ts",
+  "version": "0.0.1",
+  "name": "bible-dataset",
   "type": "module",
   "private": true,
+  "scripts": {
+    "get-catalog": "bun run get-catalog/index.ts"
+  },
   "devDependencies": {
     "@types/bun": "latest"
   },
   "peerDependencies": {
     "typescript": "^5"
+  },
+  "dependencies": {
+    "cheerio": "^1.1.2",
+    "consola": "^3.4.2"
   }
 }

@@ -1,15 +1,23 @@
-# bible-scrape
+# bible-dataset
 
-To install dependencies:
+A dataset of Bible translations in multiple languages.
+
+## Installation
 
 ```bash
 bun install
 ```
 
-To run:
+## Usage
+
+Generate a catalog of available Bible translations:
 
 ```bash
-bun run index.ts
+bun run get-catalog
 ```
 
-This project was created using `bun init` in bun v1.3.0. [Bun](https://bun.com) is a fast all-in-one JavaScript runtime.
+This will create a `catalog.json` file containing metadata about available translations including their ID, name, language code, and language display name.
+
+## Data Source
+
+Data sourced from [alkitab.me](https://alkitab.me).
