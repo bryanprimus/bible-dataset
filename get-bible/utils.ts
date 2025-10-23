@@ -50,3 +50,21 @@ export function parseVerses($: CheerioAPI): Verse[] {
   return verses;
 }
 
+export async function fetchInBatches<T, R>(
+  items: T[],
+  batchSize: number,
+  fetchFn: (item: T, index: number) => Promise<R>
+): Promise<R[]> {
+  const results: R[] = [];
+
+  for (let i = 0; i < items.length; i += batchSize) {
+    const batch = items.slice(i, i + batchSize);
+    const batchResults = await Promise.all(
+      batch.map((item, batchIndex) => fetchFn(item, i + batchIndex))
+    );
+    results.push(...batchResults);
+  }
+
+  return results;
+}
+

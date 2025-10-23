@@ -1,7 +1,12 @@
 import * as cheerio from "cheerio";
 import { consola } from "consola";
 import { CONFIG } from "./config.ts";
-import { parseBooks, parseChapterCount, parseVerses } from "./utils.ts";
+import {
+  parseBooks,
+  parseChapterCount,
+  parseVerses,
+  fetchInBatches,
+} from "./utils.ts";
 import type { Bible, Book, Chapter } from "./types.ts";
 import type { Catalog } from "../get-catalog/types.ts";
 
@@ -51,58 +56,72 @@ async function generateBible() {
       const booksList = parseBooks(mainPage$);
       consola.success(`Found ${booksList.length} books`);
 
-      const books: Book[] = [];
+      // Fetch all books in parallel (with batching)
+      const books = await fetchInBatches(
+        booksList,
+        CONFIG.MAX_CONCURRENT_BOOKS,
+        async (bookData, bookIndex) => {
+          consola.start(
+            `  [${bookIndex + 1}/${booksList.length}] Processing book: ${bookData.name}`
+          );
 
-      // For each book, get all chapters
-      for (let bookIndex = 0; bookIndex < booksList.length; bookIndex++) {
-        const bookData = booksList[bookIndex];
-        if (!bookData) continue;
-        consola.start(
-          `  [${bookIndex + 1}/${booksList.length}] Processing book: ${bookData.name}`
-        );
-
-        // Fetch first chapter to get total chapter count
-        const firstChapterUrl = `${CONFIG.BASE_URL}/${translation.id}/${bookData.id}/1`;
-        const firstChapterResponse = await fetch(firstChapterUrl);
-        const firstChapterHtml = await firstChapterResponse.text();
-        const firstChapter$ = cheerio.load(firstChapterHtml);
-        translationHttpRequests++;
-
-        const totalChapters = parseChapterCount(firstChapter$);
-        const chapters: Chapter[] = [];
-
-        // Process first chapter (already fetched)
-        const firstChapterVerses = parseVerses(firstChapter$);
-        chapters.push({
-          number: 1,
-          verses: firstChapterVerses,
-        });
-
-        // Fetch remaining chapters
-        for (let chapterNum = 2; chapterNum <= totalChapters; chapterNum++) {
-          const chapterUrl = `${CONFIG.BASE_URL}/${translation.id}/${bookData.id}/${chapterNum}`;
-          const chapterResponse = await fetch(chapterUrl);
-          const chapterHtml = await chapterResponse.text();
-          const chapter$ = cheerio.load(chapterHtml);
+          // Fetch first chapter to get total chapter count
+          const firstChapterUrl = `${CONFIG.BASE_URL}/${translation.id}/${bookData.id}/1`;
+          const firstChapterResponse = await fetch(firstChapterUrl);
+          const firstChapterHtml = await firstChapterResponse.text();
+          const firstChapter$ = cheerio.load(firstChapterHtml);
           translationHttpRequests++;
 
-          const verses = parseVerses(chapter$);
-          chapters.push({
-            number: chapterNum,
-            verses,
-          });
+          const totalChapters = parseChapterCount(firstChapter$);
+
+          // Pre-allocate chapters array to maintain order
+          const chapters: Chapter[] = new Array(totalChapters);
+
+          // Process first chapter (already fetched)
+          const firstChapterVerses = parseVerses(firstChapter$);
+          chapters[0] = {
+            number: 1,
+            verses: firstChapterVerses,
+          };
+
+          // Fetch remaining chapters in parallel (with batching)
+          if (totalChapters > 1) {
+            const chapterNumbers = Array.from(
+              { length: totalChapters - 1 },
+              (_, i) => i + 2
+            );
+
+            await fetchInBatches(
+              chapterNumbers,
+              CONFIG.MAX_CONCURRENT_CHAPTERS,
+              async (chapterNum) => {
+                const chapterUrl = `${CONFIG.BASE_URL}/${translation.id}/${bookData.id}/${chapterNum}`;
+                const chapterResponse = await fetch(chapterUrl);
+                const chapterHtml = await chapterResponse.text();
+                const chapter$ = cheerio.load(chapterHtml);
+                translationHttpRequests++;
+
+                const verses = parseVerses(chapter$);
+                // Store at correct index to maintain order
+                chapters[chapterNum - 1] = {
+                  number: chapterNum,
+                  verses,
+                };
+              }
+            );
+          }
+
+          consola.success(
+            `  ✓ ${bookData.name}: ${chapters.length} chapters, ${chapters.reduce((sum, ch) => sum + ch.verses.length, 0)} verses`
+          );
+
+          return {
+            id: bookData.id,
+            name: bookData.name,
+            chapters,
+          };
         }
-
-        books.push({
-          id: bookData.id,
-          name: bookData.name,
-          chapters,
-        });
-
-        consola.success(
-          `  ✓ ${bookData.name}: ${chapters.length} chapters, ${chapters.reduce((sum, ch) => sum + ch.verses.length, 0)} verses`
-        );
-      }
+      );
 
       // Build final Bible object
       const bible: Bible = {
