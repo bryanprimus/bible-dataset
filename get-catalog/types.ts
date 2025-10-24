@@ -9,4 +9,3 @@ export type Catalog = {
   schema_version: string;
   translations: Translation[];
 };
-

@@ -1,20 +1,20 @@
-import { version } from "../package.json";
-import * as cheerio from "cheerio";
-import * as clack from "@clack/prompts";
-import { CONFIG } from "./config.ts";
+import { version } from '../package.json';
+import * as cheerio from 'cheerio';
+import * as clack from '@clack/prompts';
+import { CONFIG } from './config.ts';
 import {
   getLanguageDisplayNameFromLanguageCode,
   getLanguageCodeAndTranslationName,
-} from "./utils.ts";
-import type { Catalog, Translation } from "./types.ts";
+} from './utils.ts';
+import type { Catalog, Translation } from './types.ts';
 
 const main = async () => {
   const startTime = Date.now();
 
-  clack.note("📖 Bible Catalog Scraper");
+  clack.note('📖 Bible Catalog Scraper');
 
   const spinner = clack.spinner();
-  spinner.start("Fetching main page...");
+  spinner.start('Fetching main page...');
 
   const mainPageResponse = await fetch(CONFIG.BASE_URL);
   const mainPageHtml = await mainPageResponse.text();
@@ -22,11 +22,11 @@ const main = async () => {
 
   const translations: Translation[] = [];
 
-  mainPage$("#version-options option").each((_index, element) => {
+  mainPage$('#version-options option').each((_index, element) => {
     const translationId = mainPage$(element).val();
     const optionText = mainPage$(element).text();
 
-    if (typeof translationId !== "string" || typeof optionText !== "string") {
+    if (typeof translationId !== 'string' || typeof optionText !== 'string') {
       return;
     }
 
@@ -59,7 +59,7 @@ const main = async () => {
   const endTime = Date.now();
   const durationSeconds = ((endTime - startTime) / 1000).toFixed(2);
 
-  spinner.stop("Catalog written successfully");
+  spinner.stop('Catalog written successfully');
 
   const summaryLines = [
     `Output file: ${CONFIG.OUTPUT_PATH}`,
@@ -68,17 +68,17 @@ const main = async () => {
     `Time elapsed: ${durationSeconds}s`,
   ];
 
-  clack.outro(`✅ Catalog generation complete!\n\n${summaryLines.join("\n")}`);
+  clack.outro(`✅ Catalog generation complete!\n\n${summaryLines.join('\n')}`);
   return catalog;
 };
 
 main()
   .then(() => {
-    clack.outro("Done 👌");
+    clack.outro('Done 👌');
     process.exit(0);
   })
   .catch((error) => {
     clack.log.error(`Error generating catalog: ${error.message}`);
-    clack.outro("❌ Process failed");
+    clack.outro('❌ Process failed');
     process.exit(1);
   });

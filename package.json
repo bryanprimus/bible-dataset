@@ -6,10 +6,12 @@
   "scripts": {
     "get-catalog": "bun run get-catalog/index.ts",
     "get-bible": "bun run get-bible/index.ts",
-    "ts:check": "tsc --noEmit"
+    "ts:check": "tsc --noEmit",
+    "format": "prettier --write ."
   },
   "devDependencies": {
-    "@types/bun": "latest"
+    "@types/bun": "latest",
+    "prettier": "^3.6.2"
   },
   "peerDependencies": {
     "typescript": "^5"

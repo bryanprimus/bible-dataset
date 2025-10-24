@@ -1,14 +1,14 @@
-import type { CheerioAPI } from "cheerio";
-import type { Verse } from "./types";
+import type { CheerioAPI } from 'cheerio';
+import type { Verse } from './types';
 
 export function parseBooks($: CheerioAPI): Array<{ id: string; name: string }> {
   const books: Array<{ id: string; name: string }> = [];
 
-  $("#book-options option").each((_index, element) => {
+  $('#book-options option').each((_index, element) => {
     const bookId = $(element).val();
     const bookName = $(element).text().trim();
 
-    if (typeof bookId === "string" && bookName) {
+    if (typeof bookId === 'string' && bookName) {
       books.push({ id: bookId, name: bookName });
     }
   });
@@ -19,9 +19,9 @@ export function parseBooks($: CheerioAPI): Array<{ id: string; name: string }> {
 export function parseChapterCount($: CheerioAPI): number {
   let maxChapter = 0;
 
-  $("#chapter-options option").each((_index, element) => {
+  $('#chapter-options option').each((_index, element) => {
     const chapterNum = $(element).val();
-    if (typeof chapterNum === "string") {
+    if (typeof chapterNum === 'string') {
       const num = parseInt(chapterNum, 10);
       if (!isNaN(num) && num > maxChapter) {
         maxChapter = num;
@@ -35,9 +35,9 @@ export function parseChapterCount($: CheerioAPI): number {
 export function parseVerses($: CheerioAPI): Verse[] {
   const verses: Verse[] = [];
 
-  $("[data-verse]").each((_index, element) => {
-    const verseNum = $(element).attr("data-verse");
-    const verseText = $(element).find("p").text().trim();
+  $('[data-verse]').each((_index, element) => {
+    const verseNum = $(element).attr('data-verse');
+    const verseText = $(element).find('p').text().trim();
 
     if (verseNum && verseText) {
       verses.push({
@@ -67,4 +67,3 @@ export async function fetchInBatches<T, R>(
 
   return results;
 }
-

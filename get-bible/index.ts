@@ -1,30 +1,30 @@
-import * as cheerio from "cheerio";
-import * as clack from "@clack/prompts";
-import { CONFIG } from "./config.ts";
+import * as cheerio from 'cheerio';
+import * as clack from '@clack/prompts';
+import { CONFIG } from './config.ts';
 import {
   parseBooks,
   parseChapterCount,
   parseVerses,
   fetchInBatches,
-} from "./utils.ts";
-import type { Bible, Book, Chapter } from "./types.ts";
-import type { Catalog } from "../get-catalog/types.ts";
+} from './utils.ts';
+import type { Bible, Book, Chapter } from './types.ts';
+import type { Catalog } from '../get-catalog/types.ts';
 
 async function generateBible() {
   const startTime = Date.now();
 
-  clack.intro("📖 Bible Scraper");
+  clack.intro('📖 Bible Scraper');
 
   // Read catalog to get all translations
   const spinner = clack.spinner();
-  spinner.start("Reading catalog...");
-  
+  spinner.start('Reading catalog...');
+
   const catalogFile = await Bun.file(CONFIG.CATALOG_PATH).text();
   const catalog: Catalog = JSON.parse(catalogFile);
 
   if (catalog.translations.length === 0) {
-    spinner.stop("No translations found in catalog");
-    clack.cancel("No translations available");
+    spinner.stop('No translations found in catalog');
+    clack.cancel('No translations available');
     process.exit(1);
   }
 
@@ -35,7 +35,11 @@ async function generateBible() {
   let failedTranslations = 0;
 
   // Process each translation
-  for (let translationIndex = 0; translationIndex < catalog.translations.length; translationIndex++) {
+  for (
+    let translationIndex = 0;
+    translationIndex < catalog.translations.length;
+    translationIndex++
+  ) {
     const translation = catalog.translations[translationIndex];
     if (!translation) continue;
 
@@ -111,10 +115,10 @@ async function generateBible() {
                   verses,
                 };
               }
-          );
-        }
+            );
+          }
 
-        return {
+          return {
             id: bookData.id,
             name: bookData.name,
             chapters,
@@ -133,14 +137,22 @@ async function generateBible() {
       await Bun.write(outputPath, JSON.stringify(bible, null, 2));
 
       const translationEndTime = Date.now();
-      const translationDuration = ((translationEndTime - translationStartTime) / 1000).toFixed(2);
+      const translationDuration = (
+        (translationEndTime - translationStartTime) /
+        1000
+      ).toFixed(2);
 
       totalHttpRequests += translationHttpRequests;
       successfulTranslations++;
 
-      const totalChapters = bible.books.reduce((sum, book) => sum + book.chapters.length, 0);
+      const totalChapters = bible.books.reduce(
+        (sum, book) => sum + book.chapters.length,
+        0
+      );
       const totalVerses = bible.books.reduce(
-        (sum, book) => sum + book.chapters.reduce((chSum, ch) => chSum + ch.verses.length, 0),
+        (sum, book) =>
+          sum +
+          book.chapters.reduce((chSum, ch) => chSum + ch.verses.length, 0),
         0
       );
 
@@ -150,7 +162,9 @@ async function generateBible() {
     } catch (error) {
       failedTranslations++;
       translationSpinner.stop(`✗ ${translation.name} failed`);
-      clack.log.error(`Error: ${error instanceof Error ? error.message : String(error)}`);
+      clack.log.error(
+        `Error: ${error instanceof Error ? error.message : String(error)}`
+      );
     }
   }
 
@@ -167,14 +181,15 @@ async function generateBible() {
 
   clack.outro(
     successfulTranslations === catalog.translations.length
-      ? `✅ All translations processed successfully!\n\n${summaryLines.join("\n")}`
-      : `⚠️  Processing complete with ${failedTranslations} failure(s)\n\n${summaryLines.join("\n")}`
+      ? `✅ All translations processed successfully!\n\n${summaryLines.join('\n')}`
+      : `⚠️  Processing complete with ${failedTranslations} failure(s)\n\n${summaryLines.join('\n')}`
   );
 }
 
 generateBible().catch((error) => {
-  clack.log.error(`Error: ${error instanceof Error ? error.message : String(error)}`);
-  clack.outro("❌ Process failed");
+  clack.log.error(
+    `Error: ${error instanceof Error ? error.message : String(error)}`
+  );
+  clack.outro('❌ Process failed');
   process.exit(1);
 });
-

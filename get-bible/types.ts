@@ -1,4 +1,4 @@
-import type { Translation } from "../get-catalog/types";
+import type { Translation } from '../get-catalog/types';
 
 export type Verse = {
   number: number;
