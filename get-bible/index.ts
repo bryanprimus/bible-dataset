@@ -1,5 +1,5 @@
 import * as cheerio from "cheerio";
-import { consola } from "consola";
+import * as clack from "@clack/prompts";
 import { CONFIG } from "./config.ts";
 import {
   parseBooks,
@@ -13,19 +13,22 @@ import type { Catalog } from "../get-catalog/types.ts";
 async function generateBible() {
   const startTime = Date.now();
 
-  consola.box("📖 Bible Scraper");
+  clack.intro("📖 Bible Scraper");
 
   // Read catalog to get all translations
-  consola.start("Reading catalog...");
+  const spinner = clack.spinner();
+  spinner.start("Reading catalog...");
+  
   const catalogFile = await Bun.file(CONFIG.CATALOG_PATH).text();
   const catalog: Catalog = JSON.parse(catalogFile);
 
   if (catalog.translations.length === 0) {
-    consola.error("No translations found in catalog");
+    spinner.stop("No translations found in catalog");
+    clack.cancel("No translations available");
     process.exit(1);
   }
 
-  consola.success(`Found ${catalog.translations.length} translations to process`);
+  spinner.stop(`Found ${catalog.translations.length} translations to process`);
 
   let totalHttpRequests = 0;
   let successfulTranslations = 0;
@@ -38,11 +41,11 @@ async function generateBible() {
 
     const translationStartTime = Date.now();
     let translationHttpRequests = 0;
+    const translationSpinner = clack.spinner();
 
     try {
-      consola.info("");
-      consola.start(
-        `[${translationIndex + 1}/${catalog.translations.length}] Processing translation: ${translation.name} (${translation.id})`
+      translationSpinner.start(
+        `[${translationIndex + 1}/${catalog.translations.length}] Processing: ${translation.name} (${translation.id})`
       );
 
       const translationUrl = `${CONFIG.BASE_URL}/${translation.id}`;
@@ -54,15 +57,15 @@ async function generateBible() {
       translationHttpRequests++;
 
       const booksList = parseBooks(mainPage$);
-      consola.success(`Found ${booksList.length} books`);
+      translationSpinner.message(`Found ${booksList.length} books`);
 
       // Fetch all books in parallel (with batching)
       const books = await fetchInBatches(
         booksList,
         CONFIG.MAX_CONCURRENT_BOOKS,
         async (bookData, bookIndex) => {
-          consola.start(
-            `  [${bookIndex + 1}/${booksList.length}] Processing book: ${bookData.name}`
+          translationSpinner.message(
+            `Processing book ${bookIndex + 1}/${booksList.length}: ${bookData.name}`
           );
 
           // Fetch first chapter to get total chapter count
@@ -108,14 +111,10 @@ async function generateBible() {
                   verses,
                 };
               }
-            );
-          }
-
-          consola.success(
-            `  ✓ ${bookData.name}: ${chapters.length} chapters, ${chapters.reduce((sum, ch) => sum + ch.verses.length, 0)} verses`
           );
+        }
 
-          return {
+        return {
             id: bookData.id,
             name: bookData.name,
             chapters,
@@ -139,43 +138,43 @@ async function generateBible() {
       totalHttpRequests += translationHttpRequests;
       successfulTranslations++;
 
-      consola.success(
-        `✓ Translation complete: ${translation.name} (${translation.id})`
+      const totalChapters = bible.books.reduce((sum, book) => sum + book.chapters.length, 0);
+      const totalVerses = bible.books.reduce(
+        (sum, book) => sum + book.chapters.reduce((chSum, ch) => chSum + ch.verses.length, 0),
+        0
       );
-      consola.info(`  File: ${outputPath}`);
-      consola.info(`  Books: ${bible.books.length}`);
-      consola.info(
-        `  Chapters: ${bible.books.reduce((sum, book) => sum + book.chapters.length, 0)}`
+
+      translationSpinner.stop(
+        `✓ ${translation.name}: ${bible.books.length} books, ${totalChapters} chapters, ${totalVerses} verses (${translationDuration}s)`
       );
-      consola.info(
-        `  Verses: ${bible.books.reduce((sum, book) => sum + book.chapters.reduce((chSum, ch) => chSum + ch.verses.length, 0), 0)}`
-      );
-      consola.info(`  HTTP requests: ${translationHttpRequests}`);
-      consola.info(`  Time: ${translationDuration}s`);
     } catch (error) {
       failedTranslations++;
-      consola.error(
-        `✗ Failed to process translation: ${translation.name} (${translation.id})`
-      );
-      consola.error(`  Error: ${error}`);
+      translationSpinner.stop(`✗ ${translation.name} failed`);
+      clack.log.error(`Error: ${error instanceof Error ? error.message : String(error)}`);
     }
   }
 
   const endTime = Date.now();
   const totalDuration = ((endTime - startTime) / 1000).toFixed(2);
 
-  consola.info("");
-  consola.box("Summary");
-  consola.success("All translations processed!");
-  consola.info(`Total translations: ${catalog.translations.length}`);
-  consola.info(`Successful: ${successfulTranslations}`);
-  consola.info(`Failed: ${failedTranslations}`);
-  consola.info(`Total HTTP requests: ${totalHttpRequests}`);
-  consola.info(`Total time elapsed: ${totalDuration}s`);
+  const summaryLines = [
+    `Total translations: ${catalog.translations.length}`,
+    `Successful: ${successfulTranslations}`,
+    `Failed: ${failedTranslations}`,
+    `Total HTTP requests: ${totalHttpRequests}`,
+    `Total time elapsed: ${totalDuration}s`,
+  ];
+
+  clack.outro(
+    successfulTranslations === catalog.translations.length
+      ? `✅ All translations processed successfully!\n\n${summaryLines.join("\n")}`
+      : `⚠️  Processing complete with ${failedTranslations} failure(s)\n\n${summaryLines.join("\n")}`
+  );
 }
 
 generateBible().catch((error) => {
-  consola.error("Error generating Bible:", error);
+  clack.log.error(`Error: ${error instanceof Error ? error.message : String(error)}`);
+  clack.outro("❌ Process failed");
   process.exit(1);
 });
 

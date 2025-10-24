@@ -1,6 +1,6 @@
 import { version } from "../package.json";
 import * as cheerio from "cheerio";
-import { consola } from "consola";
+import * as clack from "@clack/prompts";
 import { CONFIG } from "./config.ts";
 import {
   getLanguageDisplayNameFromLanguageCode,
@@ -8,12 +8,14 @@ import {
 } from "./utils.ts";
 import type { Catalog, Translation } from "./types.ts";
 
-async function generateCatalog() {
+const main = async () => {
   const startTime = Date.now();
 
-  consola.box("📖 Bible Catalog Scraper");
+  clack.note("📖 Bible Catalog Scraper");
 
-  consola.start("Fetching main page...");
+  const spinner = clack.spinner();
+  spinner.start("Fetching main page...");
+
   const mainPageResponse = await fetch(CONFIG.BASE_URL);
   const mainPageHtml = await mainPageResponse.text();
   const mainPage$ = cheerio.load(mainPageHtml);
@@ -43,9 +45,9 @@ async function generateCatalog() {
     });
   });
 
-  consola.success(`Found ${translations.length} translations`);
+  spinner.stop(`Found ${translations.length} translations`);
 
-  consola.start(`Writing catalog to ${CONFIG.OUTPUT_PATH}...`);
+  spinner.start(`Writing catalog to ${CONFIG.OUTPUT_PATH}...`);
 
   const catalog: Catalog = {
     schema_version: version,
@@ -57,14 +59,26 @@ async function generateCatalog() {
   const endTime = Date.now();
   const durationSeconds = ((endTime - startTime) / 1000).toFixed(2);
 
-  consola.success("Catalog generation complete!");
-  consola.info(`Output file: ${CONFIG.OUTPUT_PATH}`);
-  consola.info(`Translations: ${catalog.translations.length}`);
-  consola.info(`HTTP requests: 1`);
-  consola.info(`Time elapsed: ${durationSeconds}s`);
-}
+  spinner.stop("Catalog written successfully");
 
-generateCatalog().catch((error) => {
-  consola.error("Error generating catalog:", error);
-  process.exit(1);
-});
+  const summaryLines = [
+    `Output file: ${CONFIG.OUTPUT_PATH}`,
+    `Translations: ${catalog.translations.length}`,
+    `HTTP requests: 1`,
+    `Time elapsed: ${durationSeconds}s`,
+  ];
+
+  clack.outro(`✅ Catalog generation complete!\n\n${summaryLines.join("\n")}`);
+  return catalog;
+};
+
+main()
+  .then(() => {
+    clack.outro("Done 👌");
+    process.exit(0);
+  })
+  .catch((error) => {
+    clack.log.error(`Error generating catalog: ${error.message}`);
+    clack.outro("❌ Process failed");
+    process.exit(1);
+  });
