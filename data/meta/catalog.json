@@ -1,0 +1,274 @@
+{
+  "translations": [
+    {
+      "id": "sq-kk",
+      "name": "Albanian",
+      "language": "sq",
+      "language_name": "Albanian"
+    },
+    {
+      "id": "ms-bsm",
+      "name": "Alkitab Berita Baik",
+      "language": "ms",
+      "language_name": "Malay"
+    },
+    {
+      "id": "en-asv",
+      "name": "American Standard",
+      "language": "en",
+      "language_name": "English"
+    },
+    {
+      "id": "tl-angbiblia1905",
+      "name": "Ang Biblia",
+      "language": "tl",
+      "language_name": "Tagalog"
+    },
+    {
+      "id": "in-bimk",
+      "name": "Bahasa Indonesia Masa Kini",
+      "language": "in",
+      "language_name": "Indonesian"
+    },
+    {
+      "id": "en-bbe",
+      "name": "Basic English",
+      "language": "en",
+      "language_name": "English"
+    },
+    {
+      "id": "bbc-toba",
+      "name": "Batak Toba",
+      "language": "bbc",
+      "language_name": "Batak Toba"
+    },
+    {
+      "id": "pl-gdanska1632",
+      "name": "Biblia Gdańska",
+      "language": "pl",
+      "language_name": "Polish"
+    },
+    {
+      "id": "pl-ubg",
+      "name": "Biblia Gdańska",
+      "language": "pl",
+      "language_name": "Polish"
+    },
+    {
+      "id": "ro-ortodoxa",
+      "name": "Biblia Ortodoxă",
+      "language": "ro",
+      "language_name": "Romanian"
+    },
+    {
+      "id": "zh-ckjvgs",
+      "name": "Chinese KJV God Simplified",
+      "language": "zh",
+      "language_name": "Chinese"
+    },
+    {
+      "id": "zh-ckjvgt",
+      "name": "Chinese KJV God Traditional",
+      "language": "zh",
+      "language_name": "Chinese"
+    },
+    {
+      "id": "zh-ckjvsds",
+      "name": "Chinese KJV Shang-Di Simplified",
+      "language": "zh",
+      "language_name": "Chinese"
+    },
+    {
+      "id": "zh-ckjvsdt",
+      "name": "Chinese KJV Shang-Di Traditional",
+      "language": "zh",
+      "language_name": "Chinese"
+    },
+    {
+      "id": "zh-cuvt",
+      "name": "Chinese Union Version",
+      "language": "zh",
+      "language_name": "Chinese"
+    },
+    {
+      "id": "zh-cuvmps",
+      "name": "Chinese Union Version MP Simplified",
+      "language": "zh",
+      "language_name": "Chinese"
+    },
+    {
+      "id": "ro-cornilescu",
+      "name": "Cornilescu",
+      "language": "ro",
+      "language_name": "Romanian"
+    },
+    {
+      "id": "ro-rccv",
+      "name": "Corrected Cornilescu",
+      "language": "ro",
+      "language_name": "Romanian"
+    },
+    {
+      "id": "no-dnb1930",
+      "name": "Det Norsk Bibelselskap",
+      "language": "no",
+      "language_name": "Norwegian"
+    },
+    {
+      "id": "ro-gbv2001",
+      "name": "Gute Botschaft Verlag",
+      "language": "ro",
+      "language_name": "Romanian"
+    },
+    {
+      "id": "hi-bsi",
+      "name": "Hindi Bible",
+      "language": "hi",
+      "language_name": "Hindi"
+    },
+    {
+      "id": "alp-alune5",
+      "name": "Janji Beluke",
+      "language": "alp",
+      "language_name": "alp"
+    },
+    {
+      "id": "jv-jawa",
+      "name": "Jawa 1981",
+      "language": "jv",
+      "language_name": "Javanese"
+    },
+    {
+      "id": "hu-karoli",
+      "name": "Károli",
+      "language": "hu",
+      "language_name": "Hungarian"
+    },
+    {
+      "id": "en-kj2000",
+      "name": "King James 2000",
+      "language": "en",
+      "language_name": "English"
+    },
+    {
+      "id": "en-kjv",
+      "name": "King James Version",
+      "language": "en",
+      "language_name": "English"
+    },
+    {
+      "id": "ko-krv-salah2",
+      "name": "Korean Revised Version",
+      "language": "ko",
+      "language_name": "Korean"
+    },
+    {
+      "id": "ko-krv-salah3",
+      "name": "Korean Revised Version",
+      "language": "ko",
+      "language_name": "Korean"
+    },
+    {
+      "id": "ko-krv",
+      "name": "Korean Revised Version",
+      "language": "ko",
+      "language_name": "Korean"
+    },
+    {
+      "id": "en-leb",
+      "name": "Lexham English Bible",
+      "language": "en",
+      "language_name": "English"
+    },
+    {
+      "id": "ml-bsi",
+      "name": "Malayalam",
+      "language": "ml",
+      "language_name": "Malayalam"
+    },
+    {
+      "id": "en-net",
+      "name": "New English Translation",
+      "language": "en",
+      "language_name": "English"
+    },
+    {
+      "id": "pl-nbg",
+      "name": "Nowa Biblia Gdańska",
+      "language": "pl",
+      "language_name": "Polish"
+    },
+    {
+      "id": "pon-old",
+      "name": "Pohnpeian Bible",
+      "language": "pon",
+      "language_name": "Pohnpeian"
+    },
+    {
+      "id": "es-reinavalera1909",
+      "name": "Reina-Valera",
+      "language": "es",
+      "language_name": "Spanish"
+    },
+    {
+      "id": "su-sunda",
+      "name": "Sunda 1991",
+      "language": "su",
+      "language_name": "Sundanese"
+    },
+    {
+      "id": "ta-bsi",
+      "name": "Tamil Bible",
+      "language": "ta",
+      "language_name": "Tamil"
+    },
+    {
+      "id": "te-tbo",
+      "name": "Telugu Bible Original Version",
+      "language": "te",
+      "language_name": "Telugu"
+    },
+    {
+      "id": "in-tb",
+      "name": "Terjemahan Baru",
+      "language": "in",
+      "language_name": "Indonesian"
+    },
+    {
+      "id": "in-tl",
+      "name": "Terjemahan Lama",
+      "language": "in",
+      "language_name": "Indonesian"
+    },
+    {
+      "id": "sda-toraja",
+      "name": "Toraja",
+      "language": "sda",
+      "language_name": "sda"
+    },
+    {
+      "id": "ro-fidela",
+      "name": "Traducerea FIDELA",
+      "language": "ro",
+      "language_name": "Romanian"
+    },
+    {
+      "id": "en-web",
+      "name": "World English Bible",
+      "language": "en",
+      "language_name": "English"
+    },
+    {
+      "id": "en-ylt",
+      "name": "Young's Literal Translation",
+      "language": "en",
+      "language_name": "English"
+    },
+    {
+      "id": "ja-kougo",
+      "name": "口語訳",
+      "language": "ja",
+      "language_name": "Japanese"
+    }
+  ]
+}
