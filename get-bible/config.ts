@@ -1,7 +1,5 @@
 export const CONFIG = {
   BASE_URL: 'https://alkitab.me',
-  OUTPUT_DIR: './data/',
-  CATALOG_PATH: './data/catalog.json',
-  MAX_CONCURRENT_CHAPTERS: 15,
-  MAX_CONCURRENT_BOOKS: 8,
+  OUTPUT_DIR: './data/bible',
+  CATALOG_PATH: './data/meta/catalog.json',
 } as const;

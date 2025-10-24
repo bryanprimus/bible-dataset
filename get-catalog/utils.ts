@@ -46,52 +46,12 @@ export const getTranslations = async (): Promise<Translation[]> => {
 
       return {
         id: typeof id === 'string' ? id : 'Unknown',
-        name: getTranslationName(text) ?? 'Unknown',
         language: getTranslationLanguage(text) ?? 'Unknown',
         language_name: getTranslationLanguageName(text) ?? 'Unknown',
+        name: getTranslationName(text) ?? 'Unknown',
       };
     })
     .get();
-};
-
-export const getTranslationIds = async (
-  spin: ReturnType<typeof clack.spinner>
-) => {
-  spin.start('Fetching initial translations...');
-  const allTranslations = await getTranslations();
-  spin.stop('Done fetching initial translations ✔️');
-
-  let translationIds: string[] = [];
-
-  const pref = await clack.select({
-    message: 'Choose to continue',
-    options: [
-      { value: 'all', label: 'Get all translations' },
-      {
-        value: 'partial',
-        label: 'Get Partial Translations',
-        hint: 'You will choose translations in the next step',
-      },
-    ],
-  });
-
-  if (pref === 'all') {
-    translationIds = allTranslations.map((translation) => translation.id);
-  }
-
-  if (pref === 'partial') {
-    translationIds = (await clack.multiselect({
-      message: 'Select translations',
-      options: allTranslations.map((translation) => ({
-        value: translation.id,
-        label: translation.name,
-      })),
-    })) as string[];
-  }
-  return {
-    allTranslations,
-    translationIds,
-  };
 };
 
 export const writeCatalogToJson = async (data: Catalog) => {

@@ -1,69 +1,73 @@
-import type { CheerioAPI } from 'cheerio';
-import type { Verse } from './types';
+import { CONFIG } from './config';
+import type { Bible, Book, Chapter, Verse } from './types';
+import * as cheerio from 'cheerio';
 
-export function parseBooks($: CheerioAPI): Array<{ id: string; name: string }> {
-  const books: Array<{ id: string; name: string }> = [];
+export const getBooks = async (translationId: string): Promise<Book[]> => {
+  const response = await fetch(`${CONFIG.BASE_URL}/${translationId}`);
+  const html = await response.text();
+  const $ = cheerio.load(html);
 
-  $('#book-options option').each((_index, element) => {
-    const bookId = $(element).val();
-    const bookName = $(element).text().trim();
+  return $('#book-options option')
+    .map((_i, el) => {
+      const id = $(el).val();
+      const text = $(el).text();
 
-    if (typeof bookId === 'string' && bookName) {
-      books.push({ id: bookId, name: bookName });
-    }
-  });
+      return {
+        id: typeof id === 'string' ? id : 'Unknown',
+        name: text,
+        chapters: [],
+      };
+    })
+    .get();
+};
 
-  return books;
-}
+export const getChapters = async (
+  translationId: string,
+  bookId: string
+): Promise<Chapter[]> => {
+  const response = await fetch(`${CONFIG.BASE_URL}/${translationId}/${bookId}`);
+  const html = await response.text();
+  const $ = cheerio.load(html);
 
-export function parseChapterCount($: CheerioAPI): number {
-  let maxChapter = 0;
+  return $('#chapter-options option')
+    .map((_i, el) => {
+      const text = $(el).text();
 
-  $('#chapter-options option').each((_index, element) => {
-    const chapterNum = $(element).val();
-    if (typeof chapterNum === 'string') {
-      const num = parseInt(chapterNum, 10);
-      if (!isNaN(num) && num > maxChapter) {
-        maxChapter = num;
-      }
-    }
-  });
+      return {
+        number: parseInt(text),
+        verses: [],
+      };
+    })
+    .get();
+};
 
-  return maxChapter;
-}
+export const getVerse = async (
+  translationId: string,
+  bookId: string,
+  chapter: number
+): Promise<Verse[]> => {
+  const response = await fetch(
+    `${CONFIG.BASE_URL}/${translationId}/${bookId}/${chapter}`
+  );
+  const html = await response.text();
+  const $ = cheerio.load(html);
 
-export function parseVerses($: CheerioAPI): Verse[] {
-  const verses: Verse[] = [];
+  return $('[data-verse]')
+    .map((_i, el) => {
+      const verseNum = $(el).attr('data-verse') ?? '';
+      const verseText = $(el).find('p').text().trim();
 
-  $('[data-verse]').each((_index, element) => {
-    const verseNum = $(element).attr('data-verse');
-    const verseText = $(element).find('p').text().trim();
-
-    if (verseNum && verseText) {
-      verses.push({
-        number: parseInt(verseNum, 10),
+      return {
+        number: parseInt(verseNum),
         text: verseText,
-      });
-    }
-  });
+      };
+    })
+    .get();
+};
 
-  return verses;
-}
-
-export async function fetchInBatches<T, R>(
-  items: T[],
-  batchSize: number,
-  fetchFn: (item: T, index: number) => Promise<R>
-): Promise<R[]> {
-  const results: R[] = [];
-
-  for (let i = 0; i < items.length; i += batchSize) {
-    const batch = items.slice(i, i + batchSize);
-    const batchResults = await Promise.all(
-      batch.map((item, batchIndex) => fetchFn(item, i + batchIndex))
-    );
-    results.push(...batchResults);
-  }
-
-  return results;
-}
+export const writeBibleToJson = async (data: Bible) => {
+  await Bun.write(
+    `${CONFIG.OUTPUT_DIR}/${data.translation.id}.json`,
+    JSON.stringify(data, null, 2)
+  );
+};
