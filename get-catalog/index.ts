@@ -24,18 +24,30 @@ async function main() {
     ],
   });
 
+  if (clack.isCancel(pref)) {
+    clack.cancel('Operation cancelled');
+    process.exit(0);
+  }
+
   if (pref === 'all') {
     translationIds = allTranslations.map((translation) => translation.id);
   }
 
   if (pref === 'partial') {
-    translationIds = (await clack.multiselect({
+    const selectTranslationIds = (await clack.multiselect({
       message: 'Select translations',
       options: allTranslations.map((translation) => ({
         value: translation.id,
         label: `${translation.name} (${translation.id})`,
       })),
     })) as string[];
+
+    if (clack.isCancel(selectTranslationIds)) {
+      clack.cancel('Operation cancelled');
+      process.exit(0);
+    }
+
+    translationIds = selectTranslationIds;
   }
 
   spin.start('Writing translations...');
