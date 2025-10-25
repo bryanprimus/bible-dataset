@@ -33,7 +33,7 @@ async function main() {
       message: 'Select translations',
       options: allTranslations.map((translation) => ({
         value: translation.id,
-        label: translation.name,
+        label: `${translation.name} (${translation.id})`,
       })),
     })) as string[];
   }

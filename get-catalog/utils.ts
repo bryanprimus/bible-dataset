@@ -1,9 +1,8 @@
 import { CONFIG } from './config';
 import type { Catalog, Translation } from './types';
 import * as cheerio from 'cheerio';
-import * as clack from '@clack/prompts';
 
-const getTranslationName = (optionText: string) => {
+export const getTranslationName = (optionText: string) => {
   const m = optionText.match(/\(([^()]*)\)\s*$/);
   if (!m) return null;
   const i = optionText.lastIndexOf(m[0]);
