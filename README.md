@@ -16,7 +16,15 @@ Generate a catalog of available Bible translations:
 bun run get-catalog
 ```
 
-This will create a `catalog.json` file containing metadata about available translations including their ID, name, language code, and language display name.
+Download Bible translations:
+
+```bash
+bun run get-bible
+```
+
+This will prompt you to select which translations to download. The Bible data is saved to `data/bible/{translation-id}.json`.
+
+Note: Fetching is intentionally sequential to respect the server.
 
 ## Data Source
 
