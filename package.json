@@ -5,7 +5,7 @@
   "private": true,
   "scripts": {
     "get-catalog": "bun --bun run get-catalog/index.ts",
-    "get-bible": "bun --bun run get-catalog/index.ts && bun --bun run get-bible/index.ts",
+    "get-bible": "bun --bun run get-bible/index.ts",
     "ts:check": "tsc --noEmit",
     "format": "prettier --write ."
   },
@@ -17,9 +17,10 @@
     "typescript": "^5"
   },
   "dependencies": {
-    "@clack/prompts": "^0.11.0",
+    "@clack/prompts": "1.0.0-alpha.6",
     "cheerio": "^1.1.2",
     "p-limit": "^7.2.0",
+    "p-retry": "^7.1.0",
     "pretty-ms": "^9.3.0"
   }
 }
